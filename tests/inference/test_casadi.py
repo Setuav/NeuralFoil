@@ -1,9 +1,12 @@
 """Test CasADi values and derivatives against the NumPy path."""
 
+import pytest
+
+pytest.importorskip("aerosandbox")
+
 import aerosandbox as asb
 import casadi
 import numpy as np
-import pytest
 
 import neuralfoil as nf
 from neuralfoil import _spec

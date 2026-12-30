@@ -13,7 +13,7 @@ from typing import Any, TypeAlias
 
 import numpy as np
 
-from neuralfoil import _spec
+from . import _spec
 
 # The arrays of these libraries have no useful common static base type.
 Array: TypeAlias = Any

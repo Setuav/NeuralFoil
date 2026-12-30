@@ -35,14 +35,20 @@ network. The tests hold values and derivatives equal to those of CasADi's own gr
 
 import functools
 import re
+import sys
 import threading
 from collections.abc import Iterable, Sequence
-from typing import Any, Generic, NamedTuple, Protocol, TypeVar
+from typing import Any, Generic, Protocol, TypeVar
 
 import casadi as cas
 import numpy as np
 
-from neuralfoil import _core, _spec
+from . import _core, _spec
+
+if sys.version_info >= (3, 11):
+    from typing import NamedTuple
+else:
+    from typing_extensions import NamedTuple  # Generic named tuples on Python 3.10
 
 
 def _input_names() -> tuple[str, ...]:
@@ -271,7 +277,7 @@ class _Matrices(NamedTuple):
 
 @functools.cache
 def _matrices(model_size: str) -> _Matrices:
-    from neuralfoil.main import _load_model
+    from .main import _load_model
 
     model = _load_model(model_size)
     layers = [(W.T.astype(float), b.astype(float)) for W, b in model.layers]
@@ -672,8 +678,8 @@ def graph(
     for one column (or number) per input in the order of `INPUT_NAMES`. This also has the higher
     derivatives. With the boundary layer, the outputs that nobody reads cost nothing.
     """
-    from neuralfoil._arrays import join
-    from neuralfoil.main import _evaluate_graph
+    from ._arrays import join
+    from .main import _evaluate_graph
 
     results = _evaluate_graph(join(*columns), model_size, include_boundary_layer)
     fields = OUTPUT_FIELDS if include_boundary_layer else _spec.SCALAR_OUTPUT_FIELDS
@@ -941,7 +947,7 @@ def evaluate(
     a number, a NumPy vector, or a column of CasADi, with NeuralFoil as one block for each
     chunk of points, see `CHUNK_BYTES`.
     """
-    from neuralfoil._arrays import _SHAPE_ERROR
+    from ._arrays import _SHAPE_ERROR
 
     shape = np.broadcast_shapes(
         *[x.shape[:1] if isinstance(x, cas.MX) else np.shape(x) for x in inputs]

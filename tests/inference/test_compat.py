@@ -6,10 +6,13 @@ import subprocess
 import sys
 import weakref
 
+import pytest
+
+pytest.importorskip("aerosandbox")
+
 import aerosandbox as asb
 import casadi
 import numpy as np
-import pytest
 
 import neuralfoil as nf
 from tests.fixtures.common import CAMBERED_KULFAN as KULFAN

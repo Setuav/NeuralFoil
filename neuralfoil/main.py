@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING, Any, Literal, get_args
 
 import numpy as np
 
-from neuralfoil import _core, _numpy_inference, _spec
-from neuralfoil._arrays import (
+from . import _core, _numpy_inference, _spec, geometry
+from ._arrays import (
     Array,
     as_like,
     full_precision,
@@ -19,9 +19,9 @@ from neuralfoil._arrays import (
     rows,
     stack_features,
 )
-from neuralfoil._artifact import ModelArtifact, load_model_artifact
-from neuralfoil._compat import AeroResult, current_model_size, number_or_array
-from neuralfoil._geometry import fit_kulfan_parameters
+from ._artifact import ModelArtifact, load_model_artifact
+from ._compat import AeroResult, current_model_size, number_or_array
+from ._geometry import fit_kulfan_parameters
 
 if TYPE_CHECKING:
     from aerosandbox import Airfoil, KulfanAirfoil
@@ -132,7 +132,7 @@ def get_aero_from_kulfan_parameters(
 
     evaluate = _evaluate_graph
     if any(is_casadi(value) for value in inputs):
-        from neuralfoil import _casadi_block
+        from . import _casadi_block
 
         if _casadi_block.is_in_optimization(inputs):  # One block in the graph, for speed
             evaluate = _casadi_block.evaluate
@@ -261,7 +261,8 @@ def _get_coordinates(airfoil: str | Airfoil) -> Array:
             f"An airfoil is a name or an AeroSandbox Airfoil, not a {type(airfoil).__name__}: use "
             "get_aero_from_coordinates() or get_aero_from_dat_file()."
         )
-    airfoil.x()  # Explains why an airfoil has no coordinates, such as an unknown name
+    if airfoil.coordinates is None:
+        raise ValueError(f"Airfoil {airfoil.name!r} has no coordinates.")
     return airfoil.coordinates
 
 
@@ -466,14 +467,13 @@ def get_aero_from_dat_file(
     include_boundary_layer: bool = False,
 ) -> dict[str, Any]:
     """
-    Predict the aerodynamics of an airfoil from a ``.dat`` file.
+    Predict the aerodynamics of an airfoil from a Selig or Lednicer ``.dat`` file.
 
     See ``get_aero_from_airfoil()`` for the arguments that are not explained here, and for the range
     in which the results are valid.
 
     Args:
-        filename: Path to a file with the name of the airfoil in the first line, and then the x and y
-            of one point per line, in the order that ``get_aero_from_coordinates()`` explains.
+        filename: Path to a coordinate file accepted by ``geometry.read_dat()``.
         alpha: Angle of attack against the x-axis of the coordinates, in degrees.
         Re: Reynolds number per unit length of the coordinates. If the chord is 1, this is the usual
             Reynolds number.
@@ -485,16 +485,8 @@ def get_aero_from_dat_file(
         >>> import neuralfoil as nf
         >>> aero = nf.get_aero_from_dat_file("my_airfoil.dat", alpha=5, Re=1e6)
     """
-    from aerosandbox.geometry.airfoil.airfoil_families import (
-        get_coordinates_from_raw_dat,
-    )
-
-    text = Path(filename).read_text(encoding="utf-8-sig", errors="replace")
-    lines = re.sub("[\u2010-\u2015\u2212]", "-", text).splitlines()  # Dashes as minus signs
-    if any("\ufffd" in line for line in lines[1:]):  # The first line is the airfoil's name
-        raise ValueError(f"{filename} has characters that cannot be read: save it as UTF-8.")
     return get_aero_from_coordinates(
-        coordinates=get_coordinates_from_raw_dat(raw_text=lines),
+        coordinates=geometry.read_dat(filename),
         alpha=alpha,
         Re=Re,
         mach=mach,
@@ -502,5 +494,31 @@ def get_aero_from_dat_file(
         xtr_upper=xtr_upper,
         xtr_lower=xtr_lower,
         model_size=current_model_size(model_size),
+        include_boundary_layer=include_boundary_layer,
+    )
+
+
+def get_aero_from_naca(
+    designation: str,
+    alpha: float | Array,
+    Re: float | Array,
+    n_crit: float | Array = 9.0,
+    xtr_upper: float | Array = 1.0,
+    xtr_lower: float | Array = 1.0,
+    model_size: ModelSize = "xlarge",
+    *,
+    mach: float | Array = 0.0,
+    include_boundary_layer: bool = False,
+) -> dict[str, Any]:
+    """Analyze a four- or five-digit NACA airfoil with the fork's original argument order."""
+    return get_aero_from_coordinates(
+        geometry.naca(designation),
+        alpha,
+        Re,
+        mach=mach,
+        n_crit=n_crit,
+        xtr_upper=xtr_upper,
+        xtr_lower=xtr_lower,
+        model_size=model_size,
         include_boundary_layer=include_boundary_layer,
     )

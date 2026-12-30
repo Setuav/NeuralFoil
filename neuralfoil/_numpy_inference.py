@@ -4,7 +4,7 @@ import math
 
 import numpy as np
 
-from neuralfoil import _core, _spec
+from . import _core, _spec
 
 
 def _squareplus_into(x: np.ndarray, out: np.ndarray, scratch: np.ndarray) -> None:

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from neuralfoil import _spec
+from . import _spec
 
 # Covers both the archive schema and the forward graph.
 ARTIFACT_FORMAT_VERSION = 1

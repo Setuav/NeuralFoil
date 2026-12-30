@@ -10,8 +10,8 @@ from typing import TypeVar
 
 import numpy as np
 
-from neuralfoil import _arrays, _spec
-from neuralfoil._arrays import Array, library
+from . import _arrays, _spec
+from ._arrays import Array, library
 
 
 def sind(degrees: Array) -> Array:
@@ -72,10 +72,14 @@ def _at_least(x: Array, lower: float, inside: bool) -> Array:
     """
     xp, width = library(x), LIMIT_WIDTH
     u = x - lower
+    lo, hi = (0.0, width) if inside else (-width, 0.0)
+    if _arrays.is_casadi(u):
+        # AeroSandbox 4.2's clip loses NaNs and halves the derivative at a bound.
+        v = xp.where(u < lo, lo, xp.where(u > hi, hi, u))
+    else:
+        v = xp.clip(u, lo, hi)
     if inside:
-        v = xp.clip(u, 0.0, width)  # Finite slopes, also where unused
         return xp.where(u >= width, x, lower + v**2 * (2 / width - v / width**2))
-    v = xp.clip(u, -width, 0.0)
     return xp.where(u >= 0, x, lower + v * (v + width) ** 2 / width**2)
 
 

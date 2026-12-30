@@ -1,6 +1,7 @@
 from importlib.metadata import PackageNotFoundError, version
 
-from neuralfoil.main import (
+from . import geometry
+from .main import (
     MODEL_SIZES,
     ModelSize,
     bl_x_points,
@@ -8,6 +9,7 @@ from neuralfoil.main import (
     get_aero_from_coordinates,
     get_aero_from_dat_file,
     get_aero_from_kulfan_parameters,
+    get_aero_from_naca,
 )
 
 __all__ = [
@@ -18,9 +20,11 @@ __all__ = [
     "get_aero_from_coordinates",
     "get_aero_from_dat_file",
     "get_aero_from_kulfan_parameters",
+    "get_aero_from_naca",
+    "geometry",
 ]
 
 try:
-    __version__ = version("NeuralFoil")
+    __version__ = version("setuav-neuralfoil")
 except PackageNotFoundError:
     __version__ = "unknown"

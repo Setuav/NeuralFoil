@@ -5,10 +5,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
+pytest.importorskip("aerosandbox")
+
 import aerosandbox as asb
 import casadi as ca
 import numpy as np
-import pytest
 
 import neuralfoil as nf
 from neuralfoil import _spec

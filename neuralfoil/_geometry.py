@@ -7,7 +7,7 @@ from typing import Any, NamedTuple
 
 import numpy as np
 
-from neuralfoil._arrays import (
+from ._arrays import (
     Array,
     as_like,
     full_precision,
@@ -17,7 +17,7 @@ from neuralfoil._arrays import (
     numbers,
     torch_is_compiling,
 )
-from neuralfoil._spec import N_WEIGHTS_PER_SIDE
+from ._spec import N_WEIGHTS_PER_SIDE
 
 
 class Placement(NamedTuple):

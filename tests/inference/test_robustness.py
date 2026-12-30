@@ -1,8 +1,11 @@
 """Test out-of-distribution behavior and malformed inputs."""
 
+import pytest
+
+pytest.importorskip("aerosandbox")
+
 import casadi as ca
 import numpy as np
-import pytest
 import scipy.optimize
 
 import neuralfoil as nf

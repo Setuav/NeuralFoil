@@ -7,8 +7,8 @@ from typing import Any
 
 import numpy as np
 
-from neuralfoil import _spec
-from neuralfoil._arrays import feature_item
+from . import _spec
+from ._arrays import feature_item
 
 # Each retired model size, with the current one that is both faster and more accurate.
 _RETIRED_SIZES = {"xxsmall": "xsmall", "xxlarge": "large", "xxxlarge": "xlarge"}

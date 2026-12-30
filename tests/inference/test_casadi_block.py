@@ -7,9 +7,12 @@ The tests compare the two, never fixed values, so that they hold for any trained
 from concurrent.futures import ThreadPoolExecutor
 from typing import NamedTuple
 
+import pytest
+
+pytest.importorskip("aerosandbox")
+
 import casadi as cas
 import numpy as np
-import pytest
 
 import neuralfoil as nf
 from neuralfoil import _casadi_block, _core, _spec

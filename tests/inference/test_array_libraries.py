@@ -6,10 +6,13 @@ have no truncation error.
 
 import warnings
 
+import pytest
+
+pytest.importorskip("aerosandbox")
+
 import aerosandbox as asb
 import casadi as ca
 import numpy as np
-import pytest
 
 import neuralfoil as nf
 from neuralfoil import _core
@@ -379,6 +382,7 @@ def test_complex_step_matches_casadi(output):
         return nf.get_aero_from_kulfan_parameters(KULFAN_PARAMETERS, alpha=alpha, Re=1e6)[output]
 
     gradient = ca.Function("gradient", [symbol], [ca.gradient(function(symbol), symbol)])
-    with warnings.catch_warnings(action="error"):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
         actual = _imaginary_part(function, np.array([-5.0, 3.0]), 1.0)
     np.testing.assert_allclose(actual, [float(gradient(-5.0)), float(gradient(3.0))], rtol=1e-9)
